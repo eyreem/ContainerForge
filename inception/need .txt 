@@ -1,0 +1,34 @@
+here i will give you a cmds and you should explian for every word what mean 
+, and all thos e question is about makefile of docker compose 
+
+-> docker compose up -d --build
+-> dokcer compose down
+-> docker compose down --volumes --rmi all 
+
+---
+DATA_DIR = /home/mery/data -> that for dontreply it alot of time isjust variable
+COMPOSE = docker compose -f srcs/docker-compose.yml -> this also is just a variable
+
+all:
+	mkdir -p $(DATA_DIR)/mariadb $(DATA_DIR)/wordpress
+	$(COMPOSE) up -d --build
+
+down:
+	$(COMPOSE) down -> what mean docer compose path down mean 
+
+clean:
+	$(COMPOSE) down --volumes --rmi all -> here we call compose that mean [ docker compose -f srcs/docker-compose.yml], and also same is exist in down so double call or what 
+    and here volumes is about espicaily for name exist on docker compose or what 
+    -- RMI WHAT IS THAT 
+    and also all here what mean 
+
+fclean: clean
+	sudo rm -rf $(DATA_DIR)/mariadb/* $(DATA_DIR)/wordpress/*
+    why we need sudo for delete 
+
+re: fclean all
+
+.PHONY: all down clean fclean re
+
+----
+and this is the first step in project so need explication for how project start and deep informaion not brief 
