@@ -1,3 +1,0 @@
-# Secrets and environment files must never be committed
-secrets/*.txt
-srcs/.env

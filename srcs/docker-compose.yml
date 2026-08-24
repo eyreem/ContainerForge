@@ -56,13 +56,13 @@ volumes:
     driver_opts:
       type: none
       o: bind
-      device: /home/mery/data/wordpress
+      device: /home/meryem/data/wordpress
   db_data:
     driver: local
     driver_opts:
       type: none
       o: bind
-      device: /home/mery/data/mariadb
+      device: /home/meryem/data/mariadb
 
 secrets:
   db_root_password:

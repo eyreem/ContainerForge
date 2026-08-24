@@ -1,4 +1,4 @@
-DATA_DIR = /home/mery/data
+DATA_DIR = /home/meryem/data
 COMPOSE = docker compose -f srcs/docker-compose.yml
 
 all:
