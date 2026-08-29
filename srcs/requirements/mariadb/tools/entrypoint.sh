@@ -7,7 +7,6 @@ MYSQL_PASSWORD=$(cat /run/secrets/db_password)
 mkdir -p /run/mysqld
 chown -R mysql:mysql /run/mysqld
 
-# Initialize the data directory only once; it persists in the named volume.
 if [ ! -d "/var/lib/mysql/mysql" ]; then
     chown -R mysql:mysql /var/lib/mysql
     mysql_install_db --user=mysql --basedir=/usr --datadir=/var/lib/mysql > /dev/null
