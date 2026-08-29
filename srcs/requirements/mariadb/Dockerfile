@@ -1,16 +1,12 @@
 FROM debian:bookworm
 
-# The mariadb-server postinst auto-initializes /var/lib/mysql at build time;
-# that must be wiped so Docker doesn't seed the (empty) volume with it,
-# which would bypass entrypoint.sh's own first-run initialization.
-RUN apt-get update && apt-get install -y --no-install-recommends mariadb-server && \
-    rm -rf /var/lib/apt/lists/* && \
-    rm -rf /var/lib/mysql/*
+RUN apt-get update && apt-get install -y  mariadb-server 
 
-COPY conf/50-server.cnf /etc/mysql/mariadb.conf.d/50-server.cnf
 COPY tools/entrypoint.sh /entrypoint.sh
 
 RUN chmod +x /entrypoint.sh
+
+RUN sed -i 's/bind-address\s*=\s*127\.0\.0\.1/bind-address = 0.0.0.0/' /etc/mysql/mariadb.conf.d/50-server.cnf
 
 EXPOSE 3306
 
