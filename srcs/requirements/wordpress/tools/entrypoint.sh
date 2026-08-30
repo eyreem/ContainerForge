@@ -36,6 +36,20 @@ if [ ! -f /var/www/html/wp-config.php ]; then
         --role=author \
         --user_pass="$WP_USER_PASSWORD" \
         --path='/var/www/html'
+    # 1. Configurer Redis Host f wp-config.php
+    wp config set WP_REDIS_HOST redis --allow-root --path='/var/www/html'
+    wp config set WP_REDIS_PORT 6379 --raw --allow-root --path='/var/www/html'
+
+    # 2. Installi o activi l-plugin dial redis cache
+    wp plugin install redis-cache --activate --allow-root --path='/var/www/html'
+
+    # 3. Ch3el l-object cache
+    wp redis enable --allow-root --path='/var/www/html'
+fi
+CUSTOM_UID=1500
+
+if [ "$(id -u www-data)" != "$CUSTOM_UID" ]; then
+    usermod -u "$CUSTOM_UID" www-data
 fi
 
 chown -R www-data:www-data /var/www/html

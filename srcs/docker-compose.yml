@@ -30,6 +30,7 @@ services:
       - inception_net
     depends_on:
       - mariadb
+      - redis
 
   mariadb:
     build: ./requirements/mariadb
@@ -47,6 +48,7 @@ services:
       - inception_net
   adminer:
     build: ./requirements/bonus/adminer
+    image: adminer
     container_name: adminer
     restart: always
     ports:
@@ -55,8 +57,45 @@ services:
       - inception_net
     depends_on:
       - mariadb
-
-      
+  netdata:
+    build: ./requirements/bonus/netdata
+    image: netdata
+    container_name: netdata
+    restart: always
+    ports:
+      - "19999:19999"
+    networks:
+      - inception_net 
+  redis:
+    build: ./requirements/bonus/redis
+    image: redis
+    container_name: redis
+    restart: always
+    networks:
+      - inception_net
+  ftp:
+    build: ./requirements/bonus/ftp
+    image: ftp
+    container_name: ftp
+    restart: always
+    ports:
+      - "21:21"
+      - "30000-30009:30000-30009"
+    volumes:
+      - wp_data:/var/www/html
+    env_file:
+      - .env
+    networks:
+      - inception_net
+    depends_on:
+      - wordpress
+  static:
+    build: ./requirements/bonus/static
+    image: static
+    container_name: static
+    restart: always
+    networks:
+      - inception_net  
 networks:
   inception_net:
     driver: bridge

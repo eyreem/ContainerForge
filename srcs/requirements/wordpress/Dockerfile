@@ -2,6 +2,7 @@ FROM debian:bookworm
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
+    php8.2-redis \
     wget \
     mariadb-client \
     php8.2-fpm \
@@ -26,7 +27,9 @@ RUN wget -q https://wordpress.org/latest.tar.gz \
     && tar -xzf latest.tar.gz --strip-components=1 \
     && rm latest.tar.gz
 
-
+RUN sed -i 's|^listen = .*|listen = 0.0.0.0:9000|' \
+    /etc/php/8.2/fpm/pool.d/www.conf
+    
 COPY tools/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
