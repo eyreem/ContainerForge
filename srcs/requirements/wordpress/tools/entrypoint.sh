@@ -10,11 +10,8 @@ done
 
 if [ ! -f /var/www/html/wp-config.php ]; then
 
-    # Download WordPress core files into /var/www/html.
-    wp core download --allow-root \
-        --path='/var/www/html'
+    cp -a /usr/src/wordpress/. /var/www/html/
 
-    # Create wp-config.php with MariaDB connection information.
     wp config create --allow-root \
         --dbname="$MYSQL_DATABASE" \
         --dbuser="$MYSQL_USER" \
@@ -22,7 +19,6 @@ if [ ! -f /var/www/html/wp-config.php ]; then
         --dbhost="mariadb:3306" \
         --path='/var/www/html'
 
-    # Initialize WordPress and create the administrator account.
     wp core install --allow-root \
         --url="$DOMAIN_NAME" \
         --title="$SITE_TITLE" \
@@ -31,21 +27,34 @@ if [ ! -f /var/www/html/wp-config.php ]; then
         --admin_email="$ADMIN_EMAIL" \
         --path='/var/www/html'
 
-    # Create the second WordPress user.
-    wp user create "$WP_USER" "$WP_USER_EMAIL" --allow-root \
+    wp user create "$WP_USER" "$WP_USER_EMAIL" \
+        --allow-root \
         --role=author \
         --user_pass="$WP_USER_PASSWORD" \
         --path='/var/www/html'
-    # 1. Configurer Redis Host f wp-config.php
-    wp config set WP_REDIS_HOST redis --allow-root --path='/var/www/html'
-    wp config set WP_REDIS_PORT 6379 --raw --allow-root --path='/var/www/html'
 
-    # 2. Installi o activi l-plugin dial redis cache
-    wp plugin install redis-cache --activate --allow-root --path='/var/www/html'
+    mkdir -p /var/www/html/wp-content/plugins
+    cp -a /usr/src/redis-cache/redis-cache \
+        /var/www/html/wp-content/plugins/
 
-    # 3. Ch3el l-object cache
-    wp redis enable --allow-root --path='/var/www/html'
+    wp config set WP_REDIS_HOST redis \
+        --allow-root \
+        --path='/var/www/html'
+
+    wp config set WP_REDIS_PORT 6379 \
+        --raw \
+        --allow-root \
+        --path='/var/www/html'
+
+    wp plugin activate redis-cache \
+        --allow-root \
+        --path='/var/www/html'
+
+    wp redis enable \
+        --allow-root \
+        --path='/var/www/html'
 fi
+
 CUSTOM_UID=1500
 
 if [ "$(id -u www-data)" != "$CUSTOM_UID" ]; then

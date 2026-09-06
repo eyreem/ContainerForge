@@ -5,9 +5,6 @@ all:
 	mkdir -p $(DATA_DIR)/mariadb $(DATA_DIR)/wordpress
 	$(COMPOSE) up -d --build
 
-down:
-	$(COMPOSE) down
-
 clean:
 	$(COMPOSE) down --volumes --rmi all
 

@@ -1,4 +1,32 @@
 services:
+
+  mariadb:
+    build: ./requirements/mariadb
+    image: mariadb
+    container_name: mariadb
+    restart: always
+    volumes:
+      - db_data:/var/lib/mysql
+    env_file:
+      - .env
+    networks:
+      - inception_net
+
+  wordpress:
+    build: ./requirements/wordpress
+    image: wordpress
+    container_name: wordpress
+    restart: always
+    volumes:
+      - wp_data:/var/www/html
+    env_file:
+      - .env
+    networks:
+      - inception_net
+    depends_on:
+      - mariadb
+      - redis
+   
   nginx:
     build: ./requirements/nginx
     image: nginx
@@ -12,40 +40,16 @@ services:
       - inception_net
     depends_on:
       - wordpress
+      - static
 
-  wordpress:
-    build: ./requirements/wordpress
-    image: wordpress
-    container_name: wordpress
+  redis:
+    build: ./requirements/bonus/redis
+    image: redis
+    container_name: redis
     restart: always
-    volumes:
-      - wp_data:/var/www/html
-    env_file:
-      - .env
-    secrets:
-      - db_password
-      - credentials
-      - wp_user_password
     networks:
       - inception_net
-    depends_on:
-      - mariadb
-      - redis
 
-  mariadb:
-    build: ./requirements/mariadb
-    image: mariadb
-    container_name: mariadb
-    restart: always
-    volumes:
-      - db_data:/var/lib/mysql
-    env_file:
-      - .env
-    secrets:
-      - db_root_password
-      - db_password
-    networks:
-      - inception_net
   adminer:
     build: ./requirements/bonus/adminer
     image: adminer
@@ -57,22 +61,7 @@ services:
       - inception_net
     depends_on:
       - mariadb
-  netdata:
-    build: ./requirements/bonus/netdata
-    image: netdata
-    container_name: netdata
-    restart: always
-    ports:
-      - "19999:19999"
-    networks:
-      - inception_net 
-  redis:
-    build: ./requirements/bonus/redis
-    image: redis
-    container_name: redis
-    restart: always
-    networks:
-      - inception_net
+
   ftp:
     build: ./requirements/bonus/ftp
     image: ftp
@@ -89,16 +78,37 @@ services:
       - inception_net
     depends_on:
       - wordpress
+
+
   static:
     build: ./requirements/bonus/static
     image: static
     container_name: static
     restart: always
     networks:
-      - inception_net  
+      - inception_net
+
+  netdata:
+    build: ./requirements/bonus/netdata
+    image: netdata
+    container_name: netdata
+    restart: always
+    pid: host
+    ports:
+      - "19999:19999"
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /etc/os-release:/host/etc/os-release:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - inception_net
+
+
 networks:
   inception_net:
     driver: bridge
+
 
 volumes:
   wp_data:
@@ -107,6 +117,7 @@ volumes:
       type: none
       o: bind
       device: /home/meryem/data/wordpress
+
   db_data:
     driver: local
     driver_opts:
@@ -114,12 +125,4 @@ volumes:
       o: bind
       device: /home/meryem/data/mariadb
 
-secrets:
-  db_root_password:
-    file: ../secrets/db_root_password.txt
-  db_password:
-    file: ../secrets/db_password.txt
-  credentials:
-    file: ../secrets/credentials.txt
-  wp_user_password:
-    file: ../secrets/wp_user_password.txt
+
