@@ -1,9 +1,10 @@
 FROM debian:bookworm
 
-RUN apt-get update && apt-get install -y netdata 
+RUN apt update -y && apt install -y wget curl bash
 
+RUN wget -O /tmp/netdata.sh https://get.netdata.cloud/kickstart.sh && \
+    sh /tmp/netdata.sh
 
-RUN sed -i 's/bind socket to IP = 127.0.0.1/bind socket to IP = 0.0.0.0/' \
-    /etc/netdata/netdata.conf
+EXPOSE 19999
 
-CMD ["netdata", "-D"]
+CMD [ "/usr/sbin/netdata", "-D", "-s", "/host", "-p", "19999" ]

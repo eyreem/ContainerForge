@@ -116,13 +116,13 @@ volumes:
     driver_opts:
       type: none
       o: bind
-      device: /home/meryem/data/wordpress
+      device: /home/memahamo/data/wordpress
 
   db_data:
     driver: local
     driver_opts:
       type: none
       o: bind
-      device: /home/meryem/data/mariadb
+      device: /home/memahamo/data/mariadb
 
 
